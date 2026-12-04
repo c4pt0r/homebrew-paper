@@ -1,0 +1,33 @@
+name: update
+
+# Follow c4pt0r/paper's releases: once a day (or on demand), point the cask at
+# the latest release's .dmg and its SHA-256, and commit if that changed.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo c4pt0r/paper --json tagName --jq .tagName)
+          v="${tag#v}"
+          cur=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/paper.rb)
+          echo "latest $v, cask $cur"
+          [ "$v" = "$cur" ] && exit 0
+          curl -fsSL -o paper.dmg "https://github.com/c4pt0r/paper/releases/download/$tag/Paper-$v-macOS.dmg"
+          sha=$(sha256sum paper.dmg | cut -d' ' -f1)
+          sed -i -e "s/^  version \".*\"$/  version \"$v\"/" -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" Casks/paper.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "paper $v"
+          git push

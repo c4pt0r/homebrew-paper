@@ -1,0 +1,23 @@
+name: test
+
+# Install the cask from this tap on macOS, the way users do.
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: macos-latest
+    steps:
+      - name: Tap
+        run: brew tap c4pt0r/paper "https://github.com/${{ github.repository }}"
+      - name: Style
+        run: brew style --cask c4pt0r/paper/paper
+      - name: Install
+        run: |
+          brew install --cask c4pt0r/paper/paper
+          test -d /Applications/Paper.app
+          command -v paper
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Paper.app/Contents/Info.plist
+      - name: Uninstall
+        run: brew uninstall --cask c4pt0r/paper/paper && test ! -d /Applications/Paper.app

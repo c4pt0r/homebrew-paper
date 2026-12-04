@@ -12,7 +12,7 @@ cask "paper" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "Paper.app"
   binary "#{appdir}/Paper.app/Contents/Resources/bin/paper"

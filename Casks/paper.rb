@@ -1,6 +1,6 @@
 cask "paper" do
-  version "0.2.0"
-  sha256 "500367261d2b500533218caa90ea283f572c04b916a654c1e2207034760d3942"
+  version "0.3.0"
+  sha256 "293e24b0bc0c8819ffed6f3cef810e137e2ad0a219abc980b199dcd3bdfba206"
 
   url "https://github.com/c4pt0r/paper/releases/download/v#{version}/Paper-#{version}-macOS.dmg"
   name "Paper"
